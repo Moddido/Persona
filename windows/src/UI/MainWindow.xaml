@@ -1,0 +1,771 @@
+<Window x:Class="Persona.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:Persona.UI"
+        Title="Persona" Width="1200" Height="820" MinWidth="960" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}">
+  <Window.Resources>
+    <ui:EnumTitleConverter x:Key="EnumTitle"/>
+    <DataTemplate x:Key="EnumItem">
+      <TextBlock Text="{Binding Converter={StaticResource EnumTitle}}" TextTrimming="CharacterEllipsis"/>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- ===================== БОКОВАЯ ПАНЕЛЬ ===================== -->
+    <Border Width="268" Margin="10,10,0,10" CornerRadius="14" Background="{DynamicResource SidebarBg}"
+            BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+      <DockPanel>
+        <!-- шапка -->
+        <Grid DockPanel.Dock="Top" Margin="16,16,14,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource PrimaryBg}">
+            <Path Style="{DynamicResource Icon}" Width="16" Height="16" Stroke="{DynamicResource PrimaryFg}"
+                  StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                  Data="M12,22 C12,22 20,18 20,12 L20,5 L12,2 L4,5 L4,12 C4,18 12,22 12,22 Z M9,12 L11,14 L15,10"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="Persona" FontSize="15" FontWeight="SemiBold"/>
+            <TextBlock x:Name="ProfileCountText" FontSize="11.5" Foreground="{DynamicResource Muted}"/>
+          </StackPanel>
+          <Button x:Name="AddButton" Grid.Column="2" Style="{DynamicResource Small}" Click="AddProfile_Click" Padding="9,3"
+                  ToolTip="Новый профиль">
+            <StackPanel Orientation="Horizontal">
+              <Path Style="{DynamicResource Icon}" Width="10" Height="10" Stroke="{DynamicResource Fg}" StrokeThickness="1.6"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M12,5 L12,19 M5,12 L19,12"/>
+              <TextBlock Text="Новый" Margin="6,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <TextBlock DockPanel.Dock="Top" Text="ПРОФИЛИ" Style="{DynamicResource SectionLabel}" Margin="18,6,0,6"/>
+
+        <!-- низ: тема -->
+        <Grid DockPanel.Dock="Bottom" Margin="14,8,12,12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="VersionText" FontSize="11.5" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"/>
+          <Button x:Name="ThemeButton" Grid.Column="1" Style="{DynamicResource IconSquare}" Click="Theme_Click">
+            <Grid>
+              <Path x:Name="SunIcon" Style="{DynamicResource Icon}" Width="16" Height="16" Stroke="{DynamicResource Fg}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="M16,12 A4,4 0 1 1 8,12 A4,4 0 1 1 16,12 Z M12,2 L12,4 M12,20 L12,22 M4.93,4.93 L6.34,6.34 M17.66,17.66 L19.07,19.07 M2,12 L4,12 M20,12 L22,12 M4.93,19.07 L6.34,17.66 M17.66,6.34 L19.07,4.93"/>
+              <Path x:Name="MoonIcon" Style="{DynamicResource Icon}" Width="15" Height="15" Stroke="{DynamicResource Fg}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Visibility="Collapsed" Data="M21,12.79 A9,9 0 1 1 11.21,3 A7,7 0 0 0 21,12.79 Z"/>
+              <!-- «Как в системе»: монитор -->
+              <Path x:Name="AutoIcon" Style="{DynamicResource Icon}" Width="16" Height="16" Stroke="{DynamicResource Fg}"
+                    StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Visibility="Collapsed"
+                    Data="M4,3 L20,3 A2,2 0 0 1 22,5 L22,15 A2,2 0 0 1 20,17 L4,17 A2,2 0 0 1 2,15 L2,5 A2,2 0 0 1 4,3 Z M8,21 L16,21 M12,17 L12,21"/>
+            </Grid>
+          </Button>
+        </Grid>
+
+        <!-- низ: защита -->
+        <Border x:Name="GuardCard" DockPanel.Dock="Bottom" Margin="12,6,12,0" CornerRadius="11" Padding="12,10"
+                Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="ЗАЩИТА" Style="{DynamicResource SectionLabel}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <Ellipse x:Name="GuardDot" Width="8" Height="8" Fill="{DynamicResource Idle}" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="GuardStateText" Margin="8,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </StackPanel>
+              <Button x:Name="GuardMoreButton" Grid.Column="1" Style="{DynamicResource Ghost}" Width="28" Height="28"
+                      MinHeight="0" Padding="0" VerticalAlignment="Center" Click="GuardMore_Click" ToolTip="Действия с защитой"
+                      Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse Width="3" Height="3" Fill="{DynamicResource Muted}"/>
+                  <Ellipse Width="3" Height="3" Fill="{DynamicResource Muted}" Margin="2.5,0"/>
+                  <Ellipse Width="3" Height="3" Fill="{DynamicResource Muted}"/>
+                </StackPanel>
+                <Button.ContextMenu>
+                  <ContextMenu x:Name="GuardMoreMenu">
+                    <MenuItem x:Name="GuardReinstallItem" Header="Переустановить защиту…" Click="FirewallReinstall_Click"/>
+                    <MenuItem x:Name="GuardRemoveItem" Header="Удалить защиту…" Click="FirewallRemove_Click" Foreground="{DynamicResource DangerBrush}"/>
+                  </ContextMenu>
+                </Button.ContextMenu>
+              </Button>
+            </Grid>
+            <TextBlock x:Name="FirewallStatus" Style="{DynamicResource Hint}" Margin="0,8,0,0"/>
+            <Button x:Name="FirewallSetup" Content="Настроить защиту" Style="{DynamicResource Primary}" Click="FirewallSetup_Click"
+                    Margin="0,10,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <!-- список профилей -->
+        <ListBox x:Name="ProfileList" Margin="8,0,8,6" SelectionChanged="ProfileList_SelectionChanged"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse Width="8" Height="8" Fill="{Binding Dot}" Margin="2,6,11,0" VerticalAlignment="Top"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0"
+                             TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- ===================== ПРАВАЯ ЧАСТЬ ===================== -->
+    <DockPanel Grid.Column="1">
+      <!-- строка состояния -->
+      <Border DockPanel.Dock="Bottom" Padding="24,4,24,8">
+        <TextBlock x:Name="StatusText" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+      </Border>
+
+      <Border x:Name="StoreErrorBanner" DockPanel.Dock="Top" Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource DangerBorder}"
+              BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="24,14,24,0" Visibility="Collapsed">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{DynamicResource Ghost}" Click="DismissStoreError_Click" Width="26" Height="26"
+                  MinHeight="0" Padding="0" Margin="8,0,0,0" VerticalAlignment="Top" ToolTip="Скрыть">
+            <Path Style="{DynamicResource Icon}" Width="10" Height="10" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.6"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M18,6 L6,18 M6,6 L18,18"/>
+          </Button>
+          <TextBox x:Name="StoreErrorText" Style="{DynamicResource PlainBox}" Foreground="{DynamicResource DangerBrush}"/>
+        </DockPanel>
+      </Border>
+
+      <Grid>
+        <!-- пусто -->
+        <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440" Visibility="Collapsed">
+          <Border Width="52" Height="52" CornerRadius="14" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource Stroke}"
+                  BorderThickness="1" HorizontalAlignment="Center">
+            <Path Style="{DynamicResource Icon}" Width="22" Height="22" Stroke="{DynamicResource Fg}" StrokeThickness="1.6"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                  Data="M12,22 C12,22 20,18 20,12 L20,5 L12,2 L4,5 L4,12 C4,18 12,22 12,22 Z"/>
+          </Border>
+          <TextBlock Text="Нет профилей" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+          <TextBlock Style="{DynamicResource Hint}" TextAlignment="Center" Margin="0,8,0,18"
+                     Text="Профиль — это отдельное приложение (Claude, ChatGPT, Codex, Antigravity или любой .exe) со своим прокси, данными, часовым поясом и языком страны прокси."/>
+          <Button Content="Создать профиль" Style="{DynamicResource Primary}" HorizontalAlignment="Center" Click="AddProfile_Click"/>
+        </StackPanel>
+
+        <!-- профиль -->
+        <DockPanel x:Name="Detail" Visibility="Collapsed">
+          <!-- шапка профиля -->
+          <Border DockPanel.Dock="Top" Padding="24,18,24,6">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBox x:Name="NameBox" Style="{DynamicResource TitleBox}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                           FontSize="19" FontWeight="SemiBold" Margin="-4,0,0,0" HorizontalAlignment="Left" MinWidth="220"/>
+                  <WrapPanel Margin="0,6,0,0">
+                    <Border x:Name="AppBadge" Style="{DynamicResource Pill}" Padding="6,3,9,3" Margin="0,0,12,0">
+                      <StackPanel Orientation="Horizontal">
+                        <Grid Width="16" Height="16">
+                          <Image x:Name="AppIconImage" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality"/>
+                          <Path x:Name="AppIconFallback" Style="{DynamicResource Icon}" Width="14" Height="14" Stroke="{DynamicResource Muted}"
+                                StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                Data="M4,4 L20,4 A2,2 0 0 1 22,6 L22,18 A2,2 0 0 1 20,20 L4,20 A2,2 0 0 1 2,18 L2,6 A2,2 0 0 1 4,4 Z M2,9 L22,9"/>
+                        </Grid>
+                        <TextBlock x:Name="AppBadgeText" Margin="7,0,7,0" VerticalAlignment="Center" FontSize="12" MaxWidth="320"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <Path x:Name="AppLockIcon" Style="{DynamicResource Icon}" Width="12" Height="12" Stroke="{DynamicResource Muted}"
+                              StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M5,11 L19,11 A2,2 0 0 1 21,13 L21,20 A2,2 0 0 1 19,22 L5,22 A2,2 0 0 1 3,20 L3,13 A2,2 0 0 1 5,11 Z M7,11 L7,7 A5,5 0 0 1 17,7 L17,11"/>
+                      </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                      <Ellipse x:Name="StateDot" Width="8" Height="8" Margin="0,0,7,0" Fill="{DynamicResource Idle}" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="StateText" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="DirtyText" Text=" · не сохранено" Foreground="{DynamicResource Warn}" Visibility="Collapsed"
+                                 VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </WrapPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,2,0,0">
+                  <Button x:Name="RunButton" Content="Запустить" Style="{DynamicResource Primary}" Click="Run_Click" MinWidth="116"/>
+                  <Button x:Name="SaveButton" Content="Сохранить" Click="Save_Click" Margin="8,0,0,0"/>
+                  <Button x:Name="MoreButton" Style="{DynamicResource IconSquare}" Width="34" Height="34" Click="More_Click" Margin="8,0,0,0"
+                          ToolTip="Ещё">
+                    <StackPanel Orientation="Horizontal">
+                      <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource Fg}"/>
+                      <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource Fg}" Margin="3,0"/>
+                      <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource Fg}"/>
+                    </StackPanel>
+                    <Button.ContextMenu>
+                      <ContextMenu x:Name="MoreMenu">
+                        <MenuItem Header="Указать путь к .exe заново…" Click="RepickApp_Click"/>
+                        <MenuItem x:Name="ShortcutItem" Header="Создать ярлык (Пуск и рабочий стол)" Click="Shortcut_Click"/>
+                        <MenuItem Header="Открыть браузер профиля" Click="Browser_Click"/>
+                        <MenuItem Header="Показать окно приложения" Click="Front_Click"/>
+                        <Separator/>
+                        <MenuItem Header="Дублировать" Click="Duplicate_Click"/>
+                        <MenuItem Header="Открыть папку данных" Click="OpenData_Click"/>
+                        <MenuItem Header="Открыть лог запуска" Click="OpenLog_Click"/>
+                        <Separator/>
+                        <MenuItem x:Name="DeleteProfileMenuItem" Header="Удалить профиль…" Click="Delete_Click" Foreground="{DynamicResource DangerBrush}"/>
+                      </ContextMenu>
+                    </Button.ContextMenu>
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <Border x:Name="PreLaunchLockBanner" Background="{DynamicResource WarnBg}" BorderBrush="{DynamicResource Warn}" BorderThickness="1"
+                      CornerRadius="10" Padding="12,9" Margin="0,10,0,0" Visibility="Collapsed">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Настроить защиту…" Style="{DynamicResource Small}" Click="PreLaunchSetup_Click"
+                          Margin="10,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Foreground="{DynamicResource Warn}" TextWrapping="Wrap" VerticalAlignment="Center"
+                             Text="Для режима с блокировкой прямых соединений сначала завершите настройку защиты."/>
+                </DockPanel>
+              </Border>
+
+              <Border x:Name="ErrorBanner" Background="{DynamicResource DangerBg}" BorderBrush="{DynamicResource DangerBorder}" BorderThickness="1"
+                      CornerRadius="10" Padding="12,9" Margin="0,12,0,0" Visibility="Collapsed">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Style="{DynamicResource Ghost}" Click="DismissError_Click" Width="26" Height="26"
+                          MinHeight="0" Padding="0" Margin="8,0,0,0" VerticalAlignment="Top" ToolTip="Скрыть">
+                    <Path Style="{DynamicResource Icon}" Width="10" Height="10" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.6"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M18,6 L6,18 M6,6 L18,18"/>
+                  </Button>
+                  <TextBox x:Name="ErrorText" Style="{DynamicResource PlainBox}" Foreground="{DynamicResource DangerBrush}"/>
+                </DockPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <TabControl x:Name="Tabs" Margin="24,6,24,0">
+            <!-- ===================== НАСТРОЙКИ ===================== -->
+            <TabItem Header="Настройки">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,16,8,16">
+
+                  <!-- ========== Карточка 1: прокси ========== -->
+                  <Border Style="{DynamicResource Card}">
+                    <StackPanel>
+                      <DockPanel Margin="0,0,0,12">
+                        <Button x:Name="CheckIpQuickButton" DockPanel.Dock="Right" Content="Проверить IP" Style="{DynamicResource Small}"
+                                Click="CheckIp_Click" Margin="8,0,0,0"/>
+                        <Border x:Name="IpPill" DockPanel.Dock="Right" Style="{DynamicResource Pill}">
+                          <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="IpPillDot" Width="6" Height="6" Fill="{DynamicResource Idle}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="IpPillText" Margin="7,0,0,0" VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas"
+                                       FontSize="11.5" Foreground="{DynamicResource Muted}"/>
+                          </StackPanel>
+                        </Border>
+                        <TextBlock Text="Прокси" Style="{DynamicResource CardTitle}" Margin="0" VerticalAlignment="Center"/>
+                      </DockPanel>
+
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*"/>
+                          <ColumnDefinition Width="Auto"/>
+                          <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="ProxyString" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                 Tag="socks5://user:pass@host:port или host:port:user:pass" TextChanged="ProxyString_TextChanged"/>
+                        <Button Grid.Column="1" Content="Применить" Click="Parse_Click" Margin="8,0,0,0"/>
+                        <ToggleButton x:Name="ManualToggle" Grid.Column="2" Style="{DynamicResource GhostToggle}" Margin="8,0,0,0"
+                                      Checked="ManualToggle_Changed" Unchecked="ManualToggle_Changed">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Поля вручную" VerticalAlignment="Center"/>
+                            <Path Style="{DynamicResource Icon}" Width="9" Height="9" Margin="8,1,0,0" Stroke="{DynamicResource Muted}"
+                                  StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M6,9 L12,15 L18,9" RenderTransformOrigin="0.5,0.5">
+                              <Path.RenderTransform>
+                                <RotateTransform x:Name="ManualChevronRotate" Angle="0"/>
+                              </Path.RenderTransform>
+                            </Path>
+                          </StackPanel>
+                        </ToggleButton>
+                      </Grid>
+                      <TextBlock x:Name="ProxyParseHint" Style="{DynamicResource Hint}" Visibility="Collapsed"/>
+
+                      <WrapPanel Margin="0,12,0,0">
+                        <Border Style="{DynamicResource Chip}">
+                          <StackPanel Orientation="Horizontal">
+                            <Path Style="{DynamicResource Icon}" Width="12" Height="12" Stroke="{DynamicResource Muted}" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M22,12 A10,10 0 1 1 2,12 A10,10 0 1 1 22,12 Z M2,12 L22,12 M12,2 C14.5,4.7 15.9,8.3 16,12 C15.9,15.7 14.5,19.3 12,22 C9.5,19.3 8.1,15.7 8,12 C8.1,8.3 9.5,4.7 12,2 Z"/>
+                            <TextBlock x:Name="RegionChipText" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                          </StackPanel>
+                        </Border>
+                        <Border Style="{DynamicResource Chip}">
+                          <TextBlock x:Name="ProxyTargetChip" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+                        </Border>
+                        <Border Style="{DynamicResource Chip}">
+                          <TextBlock Text="Встроенный мост · HTTP + SOCKS5"/>
+                        </Border>
+                      </WrapPanel>
+
+                      <!-- живая проверка прокси и что будет подменяться -->
+                      <Border x:Name="ProxyPreviewCard" CornerRadius="10" Padding="12,10" Margin="0,12,0,4" BorderThickness="1"
+                              Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource Stroke}" Visibility="Collapsed">
+                        <StackPanel>
+                          <DockPanel>
+                            <Ellipse x:Name="ProxyVerifyDot" DockPanel.Dock="Left" Width="8" Height="8" Fill="{DynamicResource Idle}"
+                                     VerticalAlignment="Top" Margin="0,6,9,0"/>
+                            <TextBlock x:Name="ProxyVerifyStatusText" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                          </DockPanel>
+                          <TextBlock x:Name="ProxyVerifyHintText" Style="{DynamicResource Hint}" Margin="17,4,0,0" Visibility="Collapsed"/>
+                          <StackPanel x:Name="ProxySpoofBox" Margin="17,10,0,0">
+                            <TextBlock Text="ЧТО БУДЕТ ПОДМЕНЯТЬСЯ В ЭТОМ ПРОФИЛЕ" Style="{DynamicResource SectionLabel}" Margin="0,0,0,6"/>
+                            <Grid>
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                              </Grid.ColumnDefinitions>
+                              <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                              </Grid.RowDefinitions>
+                              <TextBlock Grid.Row="0" Text="Выходной IP" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2"/>
+                              <TextBlock Grid.Row="0" Grid.Column="2" x:Name="SpoofIpText" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                              <TextBlock Grid.Row="1" Text="Местоположение" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2"/>
+                              <TextBlock Grid.Row="1" Grid.Column="2" x:Name="SpoofLocationText" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                              <TextBlock Grid.Row="2" Text="Часовой пояс" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2"/>
+                              <TextBlock Grid.Row="2" Grid.Column="2" x:Name="SpoofTzText" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                              <TextBlock Grid.Row="3" Text="Язык / локаль" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2"/>
+                              <TextBlock Grid.Row="3" Grid.Column="2" x:Name="SpoofLocaleText" FontSize="12" Margin="0,2" TextWrapping="Wrap"/>
+                            </Grid>
+                            <TextBlock x:Name="SpoofNoteText" Style="{DynamicResource Hint}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                          </StackPanel>
+                        </StackPanel>
+                      </Border>
+
+                      <!-- ручные поля -->
+                      <StackPanel x:Name="ManualProxyPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="96"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Grid.Column="0">
+                            <TextBlock Text="Тип" Style="{DynamicResource FieldLabel}"/>
+                            <ComboBox x:Name="ProxyTypeBox" SelectedItem="{Binding Proxy.Type}" ItemTemplate="{StaticResource EnumItem}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2">
+                            <TextBlock Text="Хост" Style="{DynamicResource FieldLabel}"/>
+                            <TextBox Text="{Binding Proxy.Host, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="4">
+                            <TextBlock Text="Порт" Style="{DynamicResource FieldLabel}"/>
+                            <TextBox Text="{Binding Proxy.Port, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"/>
+                          </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,12,0,0">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel Grid.Column="0">
+                            <TextBlock Text="Логин" Style="{DynamicResource FieldLabel}"/>
+                            <TextBox Text="{Binding Proxy.Username, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2">
+                            <TextBlock Text="Пароль" Style="{DynamicResource FieldLabel}"/>
+                            <Grid>
+                              <PasswordBox x:Name="ProxyPasswordBox" Padding="9,6,34,6" PasswordChanged="ProxyPasswordBox_PasswordChanged"/>
+                              <TextBox x:Name="ProxyPasswordPlainBox" Padding="9,6,34,6" FontFamily="Cascadia Mono, Consolas" Visibility="Collapsed"
+                                       TextChanged="ProxyPasswordPlainBox_TextChanged"/>
+                              <ToggleButton x:Name="PasswordEye" Style="{DynamicResource EyeToggle}" HorizontalAlignment="Right" Margin="0,1,3,1"
+                                            Checked="PasswordEye_Changed" Unchecked="PasswordEye_Changed" ToolTip="Показать пароль">
+                                <Grid>
+                                  <Path x:Name="EyeOpenIcon" Style="{DynamicResource Icon}" Width="15" Height="15"
+                                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                        StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                        Data="M1,12 C1,12 5,5 12,5 C19,5 23,12 23,12 C23,12 19,19 12,19 C5,19 1,12 1,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z"/>
+                                  <Path x:Name="EyeOffIcon" Style="{DynamicResource Icon}" Width="15" Height="15" Visibility="Collapsed"
+                                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                        StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                        Data="M1,12 C1,12 5,5 12,5 C19,5 23,12 23,12 C23,12 19,19 12,19 C5,19 1,12 1,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z M3,3 L21,21"/>
+                                </Grid>
+                              </ToggleButton>
+                            </Grid>
+                          </StackPanel>
+                        </Grid>
+                        <TextBlock Style="{DynamicResource Hint}" Margin="0,10,0,0"
+                                   Text="Пароль хранится зашифрованным ключом вашей учётной записи Windows (DPAPI)."/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+
+                  <!-- ========== Карточка 2: режим защиты ========== -->
+                  <Border Style="{DynamicResource Card}">
+                    <StackPanel>
+                      <DockPanel Margin="0,0,0,12">
+                        <Border DockPanel.Dock="Right" Style="{DynamicResource Pill}">
+                          <TextBlock x:Name="ModeTagText" FontWeight="SemiBold"/>
+                        </Border>
+                        <TextBlock Text="Режим защиты" Style="{DynamicResource CardTitle}" Margin="0" VerticalAlignment="Center"/>
+                      </DockPanel>
+
+                      <Border Background="{DynamicResource SegmentedTrack}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1"
+                              CornerRadius="12" Padding="4">
+                        <Grid x:Name="ModeGrid" SizeChanged="ModeGrid_SizeChanged">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                          </Grid.ColumnDefinitions>
+                          <Border x:Name="ModeThumb" Grid.Column="0" CornerRadius="9" Background="{DynamicResource SegmentedThumb}"
+                                  BorderBrush="{DynamicResource Stroke}" BorderThickness="1">
+                            <Border.RenderTransform>
+                              <TranslateTransform x:Name="ModeThumbTransform" X="0"/>
+                            </Border.RenderTransform>
+                          </Border>
+                          <Button x:Name="ModeMinimalButton" Grid.Column="0" Style="{DynamicResource Segment}" Click="Mode_Click" Tag="Minimal">
+                            <StackPanel HorizontalAlignment="Center">
+                              <TextBlock x:Name="ModeMinimalTitle" Text="Минимальный" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                              <TextBlock Text="Без DLL и прав админа" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource Muted}"
+                                         HorizontalAlignment="Center" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                          </Button>
+                          <Button x:Name="ModeMaximumButton" Grid.Column="1" Style="{DynamicResource Segment}" Click="Mode_Click" Tag="Maximum">
+                            <StackPanel HorizontalAlignment="Center">
+                              <TextBlock x:Name="ModeMaximumTitle" Text="Максимальный" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                              <TextBlock Text="Полная защита + DLL + Firewall" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource Muted}"
+                                         HorizontalAlignment="Center" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                          </Button>
+                          <Button x:Name="ModeCustomButton" Grid.Column="2" Style="{DynamicResource Segment}" Click="Mode_Click" Tag="Custom">
+                            <StackPanel HorizontalAlignment="Center">
+                              <TextBlock x:Name="ModeCustomTitle" Text="Кастомный" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                              <TextBlock Text="Все настройки вручную" FontSize="11.5" FontWeight="Normal" Foreground="{DynamicResource Muted}"
+                                         HorizontalAlignment="Center" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                          </Button>
+                        </Grid>
+                      </Border>
+
+                      <!-- Минимальный -->
+                      <StackPanel x:Name="MinimalPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                        <TextBlock TextWrapping="Wrap" LineHeight="19"
+                                   Text="Работает без DLL-перехвата и прав администратора: приложение запускается через встроенный локальный прокси с изолированной папкой данных, TZ и --lang. Оптимально для Antigravity, Codex, ChatGPT и совместимо с любым VPN."/>
+                        <WrapPanel Margin="0,12,0,4">
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Без DLL"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Без прав админа"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Встроенный прокси"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Изолированные данные"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="TZ + --lang"/></Border>
+                        </WrapPanel>
+                        <CheckBox Content="Определять часовой пояс и язык по IP прокси" IsChecked="{Binding AutoFromProxy}"/>
+                        <TextBlock x:Name="MinDetectedText" Style="{DynamicResource Hint}" Margin="27,0,0,0"/>
+                        <Grid x:Name="MinManualRegion" Margin="0,10,0,0">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="150"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel>
+                            <TextBlock Text="Часовой пояс" Style="{DynamicResource FieldLabel}"/>
+                            <ComboBox x:Name="MinTimezoneBox" IsEditable="True" Text="{Binding Timezone, UpdateSourceTrigger=PropertyChanged}"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2">
+                            <TextBlock Text="Язык" Style="{DynamicResource FieldLabel}"/>
+                            <ComboBox x:Name="MinLocaleBox" IsEditable="True" Text="{Binding Locale, UpdateSourceTrigger=PropertyChanged}"/>
+                          </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                          <Button x:Name="MinDetectButton" Content="Определить сейчас" Style="{DynamicResource Small}" Click="Detect_Click"/>
+                        </StackPanel>
+                      </StackPanel>
+
+                      <!-- Максимальный -->
+                      <StackPanel x:Name="MaximumPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                        <TextBlock TextWrapping="Wrap" LineHeight="19"
+                                   Text="Полная изоляция: жёсткая копия NTFS, правила Брандмауэра Windows (kill switch), нативный перехватчик (имя ПК, SMBIOS, MachineGuid, ключи CNG/TPM, часовой пояс и язык процесса, скрытие RDP), строгий DNS и открытие страниц входа в изолированном браузере."/>
+                        <WrapPanel Margin="0,12,0,4">
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Kill switch (Брандмауэр)"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Копия NTFS"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="DLL-перехват"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Ключи CNG/TPM"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Строгий DNS"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Скрытие RDP"/></Border>
+                          <Border Style="{DynamicResource Chip}"><TextBlock Text="Вход в браузере профиля"/></Border>
+                        </WrapPanel>
+                        <Border Background="{DynamicResource BadgeBg}" BorderBrush="{DynamicResource Stroke}" BorderThickness="1" CornerRadius="9"
+                                Padding="12,10" Margin="0,6,0,0">
+                          <DockPanel>
+                            <Button x:Name="MaxRegenerateMachineButton" DockPanel.Dock="Right" Content="Новая машина" Style="{DynamicResource Small}" Click="RegenerateMachine_Click"
+                                    VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <StackPanel>
+                              <TextBlock Text="Виртуальная машина профиля" FontSize="12" FontWeight="SemiBold"/>
+                              <TextBlock x:Name="MaxMachineText" Style="{DynamicResource Hint}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+                        <TextBlock x:Name="MaxGuardHint" Style="{DynamicResource Hint}" Foreground="{DynamicResource Warn}" Visibility="Collapsed"
+                                   Text="Защита (Брандмауэр) не настроена: нажмите «Настроить защиту» внизу слева — один раз, Windows спросит разрешение администратора."/>
+                      </StackPanel>
+
+                      <!-- Кастомный: все настройки -->
+                      <StackPanel x:Name="CustomPanel" Margin="0,16,0,0" Visibility="Collapsed">
+
+                        <Expander Header="Сеть и защита от утечек" IsExpanded="True">
+                          <StackPanel>
+                            <CheckBox Content="Блокировать прямые соединения мимо прокси (Брандмауэр Windows, kill switch)" IsChecked="{Binding FirewallLock}"/>
+                            <TextBlock Style="{DynamicResource Hint}" Margin="27,0,0,6"
+                                       Text="Копия приложения и все её процессы выходят только в локальный прокси профиля: TCP и UDP, IPv4 и IPv6. Остальной компьютер не затрагивается."/>
+                            <CheckBox Content="Запускать отдельную копию приложения (жёсткие ссылки NTFS)" IsChecked="{Binding IsolatedCopy}"/>
+                            <CheckBox Content="Строгий DNS (локальный DNS перенаправляется через прокси — без утечек и работает встроенный браузер)" IsChecked="{Binding StrictDns}"/>
+                            <Grid Margin="0,10,0,0">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                              </Grid.ColumnDefinitions>
+                              <StackPanel>
+                                <TextBlock Text="IPv6" Style="{DynamicResource FieldLabel}"/>
+                                <ComboBox x:Name="Ipv6Box" SelectedItem="{Binding Ipv6Mode}" ItemTemplate="{StaticResource EnumItem}"/>
+                              </StackPanel>
+                              <StackPanel Grid.Column="2">
+                                <TextBlock Text="WebRTC" Style="{DynamicResource FieldLabel}"/>
+                                <ComboBox x:Name="WebrtcBox" SelectedItem="{Binding WebrtcPolicy}" ItemTemplate="{StaticResource EnumItem}"/>
+                              </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="Ipv6Hint" Style="{DynamicResource Hint}"/>
+                            <TextBlock x:Name="WebrtcHint" Style="{DynamicResource Hint}"/>
+                            <CheckBox Content="Следить за прокси и страной IP во время работы" IsChecked="{Binding MonitorProxy}" Margin="0,10,0,5"/>
+                            <TextBlock Text="Реакция монитора" Style="{DynamicResource FieldLabel}" Margin="0,4,0,5"/>
+                            <ComboBox x:Name="ProxyGuardBox" SelectedItem="{Binding ProxyGuard}" ItemTemplate="{StaticResource EnumItem}"/>
+                          </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Регион, язык и часовой пояс">
+                          <StackPanel>
+                            <CheckBox Content="Определять часовой пояс и язык по IP прокси при каждом запуске" IsChecked="{Binding AutoFromProxy}"/>
+                            <TextBlock x:Name="DetectedText" Style="{DynamicResource Hint}" Margin="27,0,0,0"/>
+                            <Grid Margin="0,10,0,0">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="150"/>
+                              </Grid.ColumnDefinitions>
+                              <StackPanel>
+                                <TextBlock Text="Часовой пояс" Style="{DynamicResource FieldLabel}"/>
+                                <ComboBox x:Name="TimezoneBox" IsEditable="True" Text="{Binding Timezone, UpdateSourceTrigger=PropertyChanged}"/>
+                              </StackPanel>
+                              <StackPanel Grid.Column="2">
+                                <TextBlock Text="Язык" Style="{DynamicResource FieldLabel}"/>
+                                <ComboBox x:Name="LocaleBox" IsEditable="True" Text="{Binding Locale, UpdateSourceTrigger=PropertyChanged}"/>
+                              </StackPanel>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                              <Button x:Name="DetectButton" Content="Определить сейчас" Style="{DynamicResource Small}" Click="Detect_Click"/>
+                            </StackPanel>
+                            <TextBlock Text="Часовой пояс для сайтов" Style="{DynamicResource FieldLabel}" Margin="0,14,0,5"/>
+                            <ComboBox x:Name="TzModeBox" SelectedItem="{Binding TimeZoneMode}" ItemTemplate="{StaticResource EnumItem}"/>
+                            <TextBlock Style="{DynamicResource Hint}"
+                                       Text="По умолчанию пояс подменяется внутри самого приложения (persona-hook64.dll + TZ) — время Windows не меняется, можно одновременно запускать профили разных стран. Переключение пояса всей Windows (tzutil) — только запасной режим."/>
+                            <CheckBox Content="Подменять язык Windows внутри приложения (DLL: локаль и языки интерфейса)" IsChecked="{Binding SpoofLocaleDll}" Margin="0,10,0,5"/>
+                          </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Идентичность ПК и браузер">
+                          <StackPanel>
+                            <TextBlock Text="Имя компьютера" Style="{DynamicResource FieldLabel}"/>
+                            <TextBox x:Name="DeviceBox" Text="{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"/>
+                            <TextBlock x:Name="DeviceHint" Style="{DynamicResource Hint}"/>
+                            <CheckBox Content="Перехватывать системные вызовы (system.json + DLL: MachineGuid, SMBIOS, CPU/RAM, MAC, сборка)"
+                                      IsChecked="{Binding SpoofSystemIdentity}" Margin="0,10,0,5"/>
+                            <StackPanel x:Name="SystemSpoofPanel" Margin="27,0,0,4">
+                              <TextBlock x:Name="MachineSummaryText" Style="{DynamicResource Hint}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+                              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button x:Name="RegenerateMachineButton" Content="Новая машина" Style="{DynamicResource Small}" Click="RegenerateMachine_Click"/>
+                                <Button Content="Открыть system.json" Style="{DynamicResource Small}" Click="OpenSystemJson_Click" Margin="8,0,0,0"/>
+                              </StackPanel>
+                            </StackPanel>
+                            <CheckBox Content="Скрыть RDP-сессию (SM_REMOTESESSION, SESSIONNAME, CLIENTNAME)" IsChecked="{Binding HideRemoteSession}"/>
+                            <CheckBox Content="Изолировать ключи устройства Windows CNG/TPM (Claude: отдельный device-registry ключ на профиль)"
+                                      IsChecked="{Binding IsolateCngKeys}"/>
+                            <TextBlock Text="User-Agent" Style="{DynamicResource FieldLabel}" Margin="0,14,0,5"/>
+                            <ComboBox x:Name="UaModeBox" SelectedItem="{Binding UserAgent.Mode}" ItemTemplate="{StaticResource EnumItem}"/>
+                            <TextBox x:Name="UaCustom" Text="{Binding UserAgent.Custom, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
+                                     MinHeight="52" VerticalContentAlignment="Top" Margin="0,8,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                     Tag="Mozilla/5.0 (Windows NT 10.0; Win64; x64) …"/>
+                            <StackPanel x:Name="UaPreset" Margin="0,8,0,0">
+                              <Grid>
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="*"/>
+                                  <ColumnDefinition Width="10"/>
+                                  <ColumnDefinition Width="160"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                  <TextBlock Text="Платформа" Style="{DynamicResource FieldLabel}"/>
+                                  <ComboBox x:Name="UaPlatformBox" SelectedItem="{Binding UserAgent.Preset.Platform}" ItemTemplate="{StaticResource EnumItem}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                  <TextBlock Text="Версия Chrome" Style="{DynamicResource FieldLabel}"/>
+                                  <TextBox Text="{Binding UserAgent.Preset.ChromeVersion, UpdateSourceTrigger=PropertyChanged}" Tag="как у приложения"
+                                           FontFamily="Cascadia Mono, Consolas"/>
+                                </StackPanel>
+                              </Grid>
+                              <CheckBox Content="Убрать токен приложения (Claude/x.y.z)" IsChecked="{Binding UserAgent.Preset.RemoveAppToken}" Margin="0,10,0,5"/>
+                              <CheckBox Content="Убрать токен Electron/x.y.z" IsChecked="{Binding UserAgent.Preset.RemoveElectronToken}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="UaHint" Style="{DynamicResource Hint}"/>
+                          </StackPanel>
+                        </Expander>
+
+                        <Expander Header="Окружение, пути и ссылки" Margin="0">
+                          <StackPanel>
+                            <CheckBox Content="Отдельная папка временных файлов (TEMP)" IsChecked="{Binding IsolateTemp}"/>
+                            <CheckBox Content="Отдельная домашняя папка для фоновых процессов (Claude Code, git, MCP)" IsChecked="{Binding IsolateHome}"/>
+                            <TextBlock Style="{DynamicResource Hint}" Margin="27,0,0,6"
+                                       Text="USERPROFILE/HOME указывают в папку профиля: инструменты не увидят ваши ~/.gitconfig и ~/.ssh. Ключи и конфиги для работы в профиле придётся положить туда."/>
+                            <CheckBox x:Name="CodexHomeCheck" Content="Codex: свои настройки и токены (CODEX_HOME) в каждом профиле"
+                                      IsChecked="{Binding IsolateCodexHome}"/>
+                            <TextBlock x:Name="CodexOnlyHint" Style="{DynamicResource Hint}" Margin="27,0,0,6"
+                                       Text="Действует только для Codex: вход, токены и история не смешиваются с обычным Codex и другими профилями."/>
+                            <TextBlock x:Name="ClaudeOnlyHint" Style="{DynamicResource Hint}" Margin="0,4,0,2"
+                                       Text="Следующие три настройки действуют только для Claude Desktop."/>
+                            <CheckBox Content="Claude Code: свои настройки, история и вход (~/.claude) в каждом профиле" IsChecked="{Binding IsolateClaudeCode}"/>
+                            <CheckBox Content="Claude: Cowork и Claude Code через прокси профиля" IsChecked="{Binding CoworkViaProxy}"/>
+                            <CheckBox Content="Ссылки claude:// — в окно профиля, а не в обычный Claude" IsChecked="{Binding RouteClaudeLinks}"/>
+                            <CheckBox Content="Страницы входа (claude.ai, chatgpt.com, auth.openai.com, accounts.google.com) — в браузер профиля через его прокси"
+                                      IsChecked="{Binding RouteAuthLinks}" Margin="0,10,0,5"/>
+                            <TextBlock Text="Браузер профиля" Style="{DynamicResource FieldLabel}" Margin="0,10,0,5"/>
+                            <DockPanel>
+                              <Button DockPanel.Dock="Right" Content="Обзор…" Click="BrowseBrowser_Click" Margin="8,0,0,0"/>
+                              <TextBox x:Name="BrowserBox" Text="{Binding BrowserPath, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                       FontSize="12" Tag="Пусто — Chrome, если установлен, иначе Edge"/>
+                            </DockPanel>
+                            <TextBlock Style="{DynamicResource Hint}"
+                                       Text="Chrome, Edge или другой браузер на Chromium: открывается с прокси, часовым поясом и языком профиля, в своей папке данных."/>
+                          </StackPanel>
+                        </Expander>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== ПРОВЕРКА И УТЕЧКИ ===================== -->
+            <TabItem Header="Проверка и утечки">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,16,8,16">
+                  <DockPanel Margin="0,0,0,12">
+                    <Button x:Name="CheckIpButton" Content="Проверить IP" Style="{DynamicResource Primary}" Click="CheckIp_Click" MinWidth="128"/>
+                    <TextBlock x:Name="CheckVia" Style="{DynamicResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                  </DockPanel>
+
+                  <Grid Margin="0,0,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="12"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="12"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{DynamicResource Card}" Padding="16,14">
+                      <StackPanel>
+                        <DockPanel>
+                          <Ellipse x:Name="KpiIpDot" DockPanel.Dock="Right" Width="8" Height="8" Fill="{DynamicResource Idle}" VerticalAlignment="Center"/>
+                          <TextBlock Text="ВЫХОДНОЙ IP" Style="{DynamicResource SectionLabel}"/>
+                        </DockPanel>
+                        <TextBox x:Name="KpiIpValue" Style="{DynamicResource PlainBox}" TextWrapping="NoWrap" FontSize="17" FontWeight="SemiBold"
+                                 FontFamily="Cascadia Mono, Consolas" Margin="0,10,0,0"/>
+                        <TextBlock x:Name="KpiIpSub" Style="{DynamicResource Hint}"/>
+                        <TextBlock x:Name="KpiIpOrg" Style="{DynamicResource Hint}" Margin="0,2,0,0"/>
+                      </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{DynamicResource Card}" Padding="16,14">
+                      <StackPanel>
+                        <DockPanel>
+                          <Ellipse x:Name="KpiDirectDot" DockPanel.Dock="Right" Width="8" Height="8" Fill="{DynamicResource Idle}" VerticalAlignment="Center"/>
+                          <TextBlock Text="ПРЯМОЙ ТРАФИК" Style="{DynamicResource SectionLabel}"/>
+                        </DockPanel>
+                        <TextBlock x:Name="KpiDirectValue" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="KpiDirectSub" Style="{DynamicResource Hint}"/>
+                      </StackPanel>
+                    </Border>
+                    <Border Grid.Column="4" Style="{DynamicResource Card}" Padding="16,14">
+                      <StackPanel>
+                        <DockPanel>
+                          <Ellipse x:Name="KpiRegionDot" DockPanel.Dock="Right" Width="8" Height="8" Fill="{DynamicResource Idle}" VerticalAlignment="Center"/>
+                          <TextBlock Text="РЕГИОН И ВРЕМЯ" Style="{DynamicResource SectionLabel}"/>
+                        </DockPanel>
+                        <TextBlock x:Name="KpiRegionValue" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="KpiRegionSub" Style="{DynamicResource Hint}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
+                  <StackPanel x:Name="IpWarnings" Margin="0,0,0,4"/>
+                  <TextBlock x:Name="LiveHealthText" Style="{DynamicResource Hint}" Margin="2,0,0,12"/>
+
+                  <Border Style="{DynamicResource Card}">
+                    <StackPanel>
+                      <TextBlock Text="Команда запуска" Style="{DynamicResource CardTitle}"/>
+                      <TextBox x:Name="CommandText" Style="{DynamicResource CodeBox}"/>
+                      <TextBlock x:Name="ProxyBridgeText" Style="{DynamicResource Hint}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" Margin="0,8,0,0"/>
+                      <TextBlock Style="{DynamicResource Hint}" Text="Пароль скрыт."/>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Style="{DynamicResource Card}">
+                    <StackPanel>
+                      <TextBlock Text="Что подменяется и ограничения" Style="{DynamicResource CardTitle}"/>
+                      <TextBlock x:Name="ReplacedText" TextWrapping="Wrap" LineHeight="19"/>
+                      <TextBlock Text="ОГРАНИЧЕНИЯ" Style="{DynamicResource SectionLabel}" Margin="0,16,0,6"/>
+                      <ItemsControl x:Name="LeaksList">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid Margin="0,3">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                              </Grid.ColumnDefinitions>
+                              <Ellipse Width="4" Height="4" Fill="{DynamicResource Muted}" Margin="2,7,10,0" VerticalAlignment="Top"/>
+                              <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" LineHeight="18"/>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</Window>

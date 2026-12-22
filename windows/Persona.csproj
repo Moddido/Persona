@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- позволяет собирать и на macOS/Linux (dotnet publish -r win-x64) -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Persona</RootNamespace>
+    <AssemblyName>Persona</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>assets\Persona.ico</ApplicationIcon>
+    <!-- Единственный источник версии: build.ps1 читает её отсюда и передаёт в установщик (ISCC /DAppVersion=…) -->
+    <Version>2.0.0</Version>
+    <Product>Persona</Product>
+    <Company>Persona</Company>
+    <Description>Изолированные профили для Claude, ChatGPT, Codex и Antigravity через свой прокси</Description>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>ru;en</SatelliteResourceLanguages>
+
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Память: без сжатия single-file (иначе сборки распаковываются в RAM), R2R вместо JIT, рабочая станция GC -->
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <!-- Папки не из приложения: юнит-тесты, результаты сборки, нативные исходники, сценарий установщика (Inno Setup) -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;publish\**;dist\**;native\**;installer\**</DefaultItemExcludes>
+    <DebugType>embedded</DebugType>
+    <!-- System.Windows.Forms + WPF: конфликтующие глобальные using не включаем -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="assets\Persona.ico" />
+    <!-- Обе нативные части остаются вшитыми и при установке через Persona-Setup.exe: Guard.Install() берёт байты
+         сторожа только из ресурса Persona.exe (не с диска), а отдельный Persona.exe работает и вне Program Files. -->
+    <EmbeddedResource Include="vendor\persona-hook64.dll" LogicalName="Persona.Embedded.persona-hook64.dll" Condition="Exists('vendor\persona-hook64.dll')" />
+    <!-- Нативный сторож брандмауэра (native/persona-guard.cpp, собирает build.ps1). Без Exists() намеренно:
+         без него Persona не собирается (см. RequirePersonaGuard). PersonaSkipGuardCheck=true — только для
+         вспомогательных сборок (тесты), которым exe не нужен. -->
+    <EmbeddedResource Include="vendor\persona-guard.exe" LogicalName="Persona.Embedded.persona-guard.exe" Condition="'$(PersonaSkipGuardCheck)' != 'true' Or Exists('vendor\persona-guard.exe')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- GC бережёт память (0–9): чаще компактирует кучу -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+  <Target Name="RequirePersonaGuard" BeforeTargets="BeforeBuild" Condition="'$(PersonaSkipGuardCheck)' != 'true'">
+    <Error Condition="!Exists('vendor\persona-guard.exe')" Text="vendor\persona-guard.exe отсутствует — соберите build.ps1 на Windows (MSVC)." />
+  </Target>
+
+</Project>

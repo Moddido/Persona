@@ -1,0 +1,152 @@
+<Window x:Class="Persona.UI.SetupDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Persona — Настройка защиты" Width="640" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <Border BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1" Padding="26,20,26,14">
+      <StackPanel>
+        <TextBlock Text="Настройка защиты" FontSize="19" FontWeight="SemiBold"/>
+        <TextBlock x:Name="IntroText" Style="{DynamicResource Hint}"
+                   Text="Persona проверит защиту от утечек, нативный перехватчик и настройки системы. Проверки идут в фоне."/>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="26,16,26,16">
+        <!-- ================= 1. Защита от утечек ================= -->
+        <Border Style="{DynamicResource Card}" Margin="0,0,0,12">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Path Style="{DynamicResource Icon}" Margin="0,0,10,0"
+              Data="M12,22 C12,22 20,18 20,12 L20,5 L12,2 L4,5 L4,12 C4,18 12,22 12,22 Z"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="ЗАЩИТА ОТ УТЕЧЕК" Style="{DynamicResource SectionLabel}"/>
+          <TextBlock Text="Брандмауэр Windows + PersonaGuard" Style="{DynamicResource CardTitle}" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Border x:Name="GuardPill" Grid.Column="2" Style="{DynamicResource Pill}" Margin="12,0,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="GuardDot" Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                     Fill="{DynamicResource Idle}"/>
+            <TextBlock x:Name="GuardPillText" Text="Не проверено"/>
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Hint}"
+                   Text="Копии приложений защищённых профилей выходят в сеть только через прокси профиля: прямые TCP, UDP и IPv6 закрыты правилами Брандмауэра. Настраивается один раз — Windows спросит разрешение администратора."/>
+        <TextBlock x:Name="GuardStatus" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                   Margin="0,10,0,0" Text="Проверка ещё не выполнялась"/>
+        <TextBlock x:Name="GuardDetail" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Hint}"
+                   Visibility="Collapsed"/>
+        <Button x:Name="GuardButton" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Small}"
+                HorizontalAlignment="Left" Margin="0,12,0,0" Content="Настроить защиту" Visibility="Collapsed"
+                Click="GuardButton_Click"/>
+      </Grid>
+    </Border>
+
+    <!-- ================= 2. Нативный перехватчик ================= -->
+    <Border Style="{DynamicResource Card}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Path Style="{DynamicResource Icon}" Margin="0,0,10,0"
+              Data="M6,6 L18,6 L18,18 L6,18 Z M9,3 L9,6 M15,3 L15,6 M9,18 L9,21 M15,18 L15,21 M3,9 L6,9 M3,15 L6,15 M18,9 L21,9 M18,15 L21,15"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="НАТИВНЫЙ ПЕРЕХВАТЧИК" Style="{DynamicResource SectionLabel}"/>
+          <TextBlock Text="persona-hook64.dll" Style="{DynamicResource CardTitle}" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Border x:Name="HookPill" Grid.Column="2" Style="{DynamicResource Pill}" Margin="12,0,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="HookDot" Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                     Fill="{DynamicResource Idle}"/>
+            <TextBlock x:Name="HookPillText" Text="Не проверено"/>
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Hint}"
+                   Text="Внутри процессов профиля подменяет часовой пояс, язык и данные ПК и защищает встроенный браузер."/>
+        <TextBlock x:Name="HookStatus" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                   Margin="0,10,0,0" Text="Проверка ещё не выполнялась"/>
+      </Grid>
+    </Border>
+
+    <!-- ================= 3. Система, вход, встроенный браузер ================= -->
+    <Border Style="{DynamicResource Card}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Path Style="{DynamicResource Icon}" Margin="0,0,10,0"
+              Data="M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M2,12 L22,12 M12,2 C15,5 16,8.5 16,12 C16,15.5 15,19 12,22 C9,19 8,15.5 8,12 C8,8.5 9,5 12,2 Z"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="СИСТЕМА И ВХОД" Style="{DynamicResource SectionLabel}"/>
+          <TextBlock Text="Часовой пояс, вход в аккаунт, встроенный браузер" Style="{DynamicResource CardTitle}" Margin="0,2,0,0"/>
+        </StackPanel>
+        <Border x:Name="SystemPill" Grid.Column="2" Style="{DynamicResource Pill}" Margin="12,0,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="SystemDot" Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                     Fill="{DynamicResource Idle}"/>
+            <TextBlock x:Name="SystemPillText" Text="Не проверено"/>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="SystemStatus" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                   Margin="0,10,0,0" Text="Проверка ещё не выполнялась"/>
+        <TextBlock x:Name="SystemDetail" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Hint}"
+                   Visibility="Collapsed"/>
+        <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Style="{DynamicResource Hint}" Margin="0,8,0,0"
+                   Text="Ссылки входа (claude.ai, chatgpt.com, auth.openai.com, accounts.google.com) открываются в браузере профиля — через его прокси. Встроенный браузер Claude разрешает адреса (DNS) через локальный прокси профиля, без прямых запросов."/>
+      </Grid>
+    </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ================= низ ================= -->
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Stroke}" BorderThickness="0,1,0,0" Padding="26,14,26,14">
+      <StackPanel>
+        <TextBlock x:Name="FooterHint" Style="{DynamicResource Hint}" Margin="2,0,2,8" Visibility="Collapsed"/>
+        <Grid>
+          <Button x:Name="RecheckButton" Content="Проверить снова" HorizontalAlignment="Left" MinWidth="96"
+                  Click="Recheck_Click"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="LaterButton" Content="Позже" IsCancel="True" MinWidth="96" Margin="0,0,8,0"/>
+            <Button x:Name="DoneButton" Content="Готово" Style="{DynamicResource Primary}" IsDefault="True" MinWidth="110"
+                    MaxWidth="330" Click="Done_Click"/>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>
