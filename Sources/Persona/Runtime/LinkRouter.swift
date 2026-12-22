@@ -173,18 +173,24 @@ enum LinkRouter {
         openInFallback(url)
     }
 
-    static func openInFallback(_ url: URL) {
+    static func openInFallback(_ url: URL) { open(url, in: fallbackBrowser) }
+
+    /// Ссылка самой Persona: сразу в обычный браузер пользователя. Через системный обработчик нельзя,
+    /// потому что браузером по умолчанию может быть сама Persona.
+    static func openInRegularBrowser(_ url: URL) { open(url, in: browserToRemember) }
+
+    private static func open(_ url: URL, in browser: URL) {
         let cfg = NSWorkspace.OpenConfiguration()
         // Обычный браузер и браузер профиля могут быть одним и тем же Chrome.app. Тогда macOS отдала бы личную ссылку
         // окну профиля (с его прокси и cookies). Запускаем новый экземпляр без --user-data-dir: Chromium сам передаёт
         // ссылку обычному окну или открывает его.
-        if profileBrowserIsRunning(fallbackBrowser) {
+        if profileBrowserIsRunning(browser) {
             cfg.createsNewApplicationInstance = true
             cfg.arguments = [url.absoluteString]
-            NSWorkspace.shared.openApplication(at: fallbackBrowser, configuration: cfg) { _, _ in }
+            NSWorkspace.shared.openApplication(at: browser, configuration: cfg) { _, _ in }
             return
         }
-        NSWorkspace.shared.open([url], withApplicationAt: fallbackBrowser, configuration: cfg) { _, _ in }
+        NSWorkspace.shared.open([url], withApplicationAt: browser, configuration: cfg) { _, _ in }
     }
 
     private static func profileBrowserIsRunning(_ browser: URL) -> Bool {

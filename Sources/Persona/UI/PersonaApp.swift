@@ -60,6 +60,7 @@ struct PersonaApp: App {
         }
         .defaultSize(width: 1120, height: 760)
         .windowStyle(.hiddenTitleBar)
+        .commands { UpdateCommands() }
 
         MenuBarExtra {
             MenuContent()
@@ -70,10 +71,23 @@ struct PersonaApp: App {
     }
 }
 
+/// Стандартное место macOS: меню приложения, сразу под «О программе».
+private struct UpdateCommands: Commands {
+    private var updates: AppUpdates { AppUpdates.shared }
+
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Проверить обновления…") { Task { await updates.checkManually() } }
+                .disabled(updates.checking)
+        }
+    }
+}
+
 struct MenuContent: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var systemColorScheme
     private var model: AppModel { AppModel.shared }
+    private var updates: AppUpdates { AppUpdates.shared }
 
     private var palette: CRMPalette {
         ThemeManager.resolvedIsDark(mode: model.themeMode, systemColorScheme: systemColorScheme) ? .dark : .light
@@ -175,6 +189,25 @@ struct MenuContent: View {
                 MenuToggleRow(title: "Запускать при входе", systemImage: "power", palette: p, isOn: Binding(
                     get: { model.loginItemEnabled },
                     set: { model.setLoginItem($0) }))
+            }
+            .padding(6)
+
+            Divider().overlay(p.stroke)
+
+            VStack(spacing: 0) {
+                if let release = updates.available {
+                    MenuItemButton(title: "Доступна версия \(release.title): открыть релиз", systemImage: "arrow.down.circle.fill", palette: p) {
+                        updates.openAvailableRelease()
+                    }
+                }
+                MenuItemButton(title: updates.checking ? "Проверяем обновления…" : "Проверить обновления…",
+                               systemImage: "arrow.triangle.2.circlepath", palette: p) {
+                    Task { await updates.checkManually() }
+                }
+                .disabled(updates.checking)
+                MenuToggleRow(title: "Проверять обновления раз в сутки", systemImage: "clock", palette: p, isOn: Binding(
+                    get: { updates.autoCheck },
+                    set: { updates.setAutoCheck($0) }))
             }
             .padding(6)
 

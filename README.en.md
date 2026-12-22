@@ -4,6 +4,8 @@
 
 Persona runs apps on macOS and Windows with a separate proxy for each profile. Claude Desktop and Codex, for example, can use different IP addresses at the same time. The system proxy settings stay unchanged.
 
+**[Download Persona 2.0.1 for macOS](https://github.com/Moddido/Persona/releases/download/v2.0.1/Persona.dmg)** · Apple Silicon · macOS 14+
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/profiles-dark.png">
   <img src="docs/screenshots/profiles-light.png" alt="Persona profiles and the SOCKS5 proxy check for Claude Desktop">
@@ -19,7 +21,7 @@ Persona runs apps on macOS and Windows with a separate proxy for each profile. C
 
 ## First launch
 
-Build Persona for [macOS](#macos) or [Windows](windows/README.en.md). Install the app you want to run in a profile.
+On Mac, open the DMG and drag Persona to Applications. The app is ad hoc signed, so macOS may display a warning. On Windows, [build from source](windows/README.en.md). Install the app you want to run in a profile.
 
 1. Click **+ Новый** (New), select an installed app and name the profile.
 2. Enter a proxy such as `socks5://user:pass@proxy.example.com:1080`. You can leave this blank until the first launch, when the host and port are required.
@@ -27,6 +29,12 @@ Build Persona for [macOS](#macos) or [Windows](windows/README.en.md). Install th
 4. Click **Проверить IP** (Check IP) and compare the exit address with the one from your provider. Click **Запустить** (Launch).
 
 <img src="docs/screenshots/new-profile.png" width="520" alt="New profile dialog on macOS with app selection, proxy settings and protection modes">
+
+## macOS updates
+
+Choose **Persona → Проверить обновления…** (Check for updates) to look for a newer stable GitHub release containing `Persona.dmg`. Click **Открыть страницу релиза** (Open release page) to download and install it manually.
+
+The Persona menu bar icon offers **Проверять обновления раз в сутки** (Check daily). This option is off by default. Checks use the Mac’s network connection without the profile proxy. GitHub sees the IP address of that connection. The request excludes profile data and the installed version.
 
 ## Protection modes
 
@@ -59,7 +67,7 @@ Run the following command from the repository root with Swift 6, Command Line To
 ./build.sh
 ```
 
-The script replaces the installed copy in `/Applications` or `~/Applications` and creates `dist/Persona.dmg`. Packaging the disk image requires network access.
+The script replaces the installed copy in `/Applications` or `~/Applications` and creates `dist/Persona.dmg`. Packaging the disk image requires network access. Run `SKIP_INSTALL=1 ./build.sh` to create the DMG without replacing the installed app.
 
 ### Windows
 

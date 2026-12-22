@@ -47,8 +47,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>CFBundleName</key><string>Persona</string>
     <key>CFBundleDisplayName</key><string>Persona</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>2.0</string>
-    <key>CFBundleVersion</key><string>2</string>
+    <key>CFBundleShortVersionString</key><string>2.0.1</string>
+    <key>CFBundleVersion</key><string>3</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><false/>
     <key>NSHighResolutionCapable</key><true/>
@@ -96,23 +96,49 @@ for b in "$APP/Contents/MacOS/Persona" "$APP/Contents/Resources/persona-proxy" "
   [ "${m%%.*}" -le 14 ] || { echo "ОШИБКА: $b требует macOS $m"; exit 1; }
 done
 
+# В таблице символов Swift могут остаться абсолютные пути к объектным файлам.
+echo "==> очистка и проверка путей сборки"
+for b in "$APP/Contents/MacOS/Persona" "$APP/Contents/Resources/persona-proxy"; do
+  strip -S -x "$b"
+  codesign -s - --force "$b"
+done
+python3 - "$APP" <<'PYTHON'
+import os
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+markers = {"/Users/", "/var/folders/", "/.build/", str(Path.cwd()) + "/", os.path.realpath(Path.home()) + "/"}
+patterns = [s.encode(enc) for s in markers if len(s) > 2 for enc in ("utf-8", "utf-16le", "utf-16be")]
+for file in root.rglob("*"):
+    if file.is_file():
+        data = file.read_bytes()
+        if any(marker in data for marker in patterns):
+            sys.exit(f"Локальный путь в {file.relative_to(root)}. Упаковка отменена.")
+PYTHON
+
 echo "==> codesign (ad-hoc)"
 xattr -cr "$APP"
 codesign -s - --force --deep "$APP"
 
-DEST="/Applications/Persona.app"
-if ! { [ -w /Applications ] || [ -w "$DEST" ]; }; then
-  DEST="$HOME/Applications/Persona.app"; mkdir -p "$HOME/Applications"
+codesign --verify --deep --strict "$APP"
+
+# SKIP_INSTALL=1 ./build.sh — создать DMG без замены установленного приложения.
+if [ "${SKIP_INSTALL:-0}" != "1" ]; then
+  DEST="/Applications/Persona.app"
+  if ! { [ -w /Applications ] || [ -w "$DEST" ]; }; then
+    DEST="$HOME/Applications/Persona.app"; mkdir -p "$HOME/Applications"
+  fi
+  echo "==> install -> $DEST"
+  rm -rf "$DEST"
+  if ! ditto --norsrc "$APP" "$DEST" 2>/dev/null; then
+    DEST="$HOME/Applications/Persona.app"; mkdir -p "$HOME/Applications"
+    rm -rf "$DEST"; ditto --norsrc "$APP" "$DEST"
+  fi
+  xattr -dr com.apple.FinderInfo "$DEST" 2>/dev/null || true
+  codesign -s - --force --deep "$DEST"
+  echo "Готово: $DEST"
 fi
-echo "==> install -> $DEST"
-rm -rf "$DEST"
-if ! ditto --norsrc "$APP" "$DEST" 2>/dev/null; then
-  DEST="$HOME/Applications/Persona.app"; mkdir -p "$HOME/Applications"
-  rm -rf "$DEST"; ditto --norsrc "$APP" "$DEST"
-fi
-xattr -dr com.apple.FinderInfo "$DEST" 2>/dev/null || true
-codesign -s - --force --deep "$DEST"
-echo "Готово: $DEST"
 mkdir -p dist
 rm -f dist/Persona.zip dist/Persona.dmg.zip
 echo "==> образ для друзей"

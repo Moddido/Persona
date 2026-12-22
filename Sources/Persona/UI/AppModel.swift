@@ -231,6 +231,7 @@ final class AppModel {
         refreshLinkRouting()
         browserCandidates = LinkRouter.browserCandidates()
         startLinkWatch()
+        AppUpdates.shared.startAutoCheck()
         refreshFirewallStatus()
         refreshHostName()
         if Firewall.isConfigured && ProcessInfo.processInfo.environment["PERSONA_SNAPSHOT"] == nil {
@@ -452,8 +453,8 @@ final class AppModel {
     }
 
     /// Модальное окно вне главной очереди dispatch: пока оно открыто, kill switch других профилей продолжает работать.
-    private static func runAlert(title: String, text: String, buttons: [String],
-                                 suppression: String) async -> (NSApplication.ModalResponse, Bool) {
+    static func runAlert(title: String, text: String, buttons: [String],
+                         suppression: String? = nil) async -> (NSApplication.ModalResponse, Bool) {
         await withCheckedContinuation { cont in
             RunLoop.main.perform(inModes: [.common]) {
                 MainActor.assumeIsolated {
@@ -462,8 +463,10 @@ final class AppModel {
                     alert.messageText = title
                     alert.informativeText = text
                     for b in buttons { alert.addButton(withTitle: b) }
-                    alert.showsSuppressionButton = true
-                    alert.suppressionButton?.title = suppression
+                    if let suppression {
+                        alert.showsSuppressionButton = true
+                        alert.suppressionButton?.title = suppression
+                    }
                     let r = alert.runModal()
                     cont.resume(returning: (r, alert.suppressionButton?.state == .on))
                 }
